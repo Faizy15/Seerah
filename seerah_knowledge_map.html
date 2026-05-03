@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seerah — A Master Knowledge Map</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=IBM+Plex+Mono:wght@300;400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0d0b;
+    --bg2: #141310;
+    --bg3: #1a1916;
+    --bg4: #211f1c;
+    --card: #1e1c19;
+    --gold: #c9a84c;
+    --gold2: #e8c96a;
+    --gold-dim: #8a6f2e;
+    --amber: #d4891e;
+    --teal: #3d9e8a;
+    --teal-dim: #2a6e60;
+    --coral: #c9614a;
+    --blue: #4a8ec7;
+    --purple: #8b6fbf;
+    --green: #5a9e6a;
+    --text: #e8e4dc;
+    --text2: #b8b0a0;
+    --text3: #7a7268;
+    --border: rgba(201,168,76,0.15);
+    --border2: rgba(201,168,76,0.08);
+    --r: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Crimson Pro', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .masthead {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 36px 40px 28px;
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .masthead-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .masthead-title { font-family: 'Cormorant Garamond', serif; }
+  .masthead-arabic { font-size: 28px; color: var(--gold); letter-spacing: 2px; font-weight: 300; display: block; margin-bottom: 4px; }
+  .masthead-sub { font-size: 13px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; letter-spacing: 1px; text-transform: uppercase; }
+  .masthead-desc { font-size: 14px; color: var(--text2); max-width: 400px; font-style: italic; }
+
+  /* NAVIGATION TABS */
+  .nav-bar {
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border2);
+    overflow-x: auto;
+    position: sticky; top: 89px; z-index: 90;
+  }
+  .nav-inner { max-width: 1200px; margin: 0 auto; display: flex; gap: 0; padding: 0 40px; }
+  .nav-tab {
+    padding: 10px 16px;
+    font-size: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text3);
+    cursor: pointer;
+    border: none;
+    background: none;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .nav-tab:hover { color: var(--text2); }
+  .nav-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* MAIN LAYOUT */
+  .main { max-width: 1200px; margin: 0 auto; padding: 40px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* PHASE GRID */
+  .phase-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; margin-bottom: 40px; }
+  .phase-card {
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: pointer;
+  }
+  .phase-card:hover { border-color: var(--border); transform: translateY(-2px); }
+  .phase-card.expanded { border-color: var(--gold-dim); grid-column: 1 / -1; }
+  .phase-header {
+    padding: 20px 24px;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  }
+  .phase-num { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text3); letter-spacing: 1px; }
+  .phase-name { font-family: 'Cormorant Garamond', serif; font-size: 22px; color: var(--gold2); font-weight: 300; margin: 4px 0; }
+  .phase-dates { font-size: 13px; color: var(--text3); font-style: italic; }
+  .phase-toggle { font-size: 18px; color: var(--text3); transition: transform 0.2s; flex-shrink: 0; margin-top: 4px; }
+  .phase-card.expanded .phase-toggle { transform: rotate(45deg); color: var(--gold); }
+  .phase-body { display: none; padding: 0 24px 24px; }
+  .phase-card.expanded .phase-body { display: block; }
+
+  /* LAYER TABS within phase */
+  .layer-tabs { display: flex; gap: 4px; margin-bottom: 20px; flex-wrap: wrap; }
+  .layer-tab {
+    padding: 5px 12px;
+    font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.5px;
+    border: 1px solid var(--border2);
+    background: none;
+    color: var(--text3);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .layer-tab:hover { border-color: var(--border); color: var(--text2); }
+  .layer-tab.active { background: var(--gold-dim); border-color: var(--gold-dim); color: var(--gold2); }
+  .layer-content { display: none; }
+  .layer-content.active { display: block; }
+
+  /* CONTENT BLOCKS */
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border2); }
+
+  .content-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-bottom: 24px; }
+  .content-block {
+    background: var(--bg4);
+    border: 1px solid var(--border2);
+    border-radius: var(--r);
+    padding: 14px 16px;
+  }
+  .block-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 6px; font-family: 'Crimson Pro', serif; }
+  .block-body { font-size: 14px; color: var(--text2); line-height: 1.6; }
+
+  /* REVELATION BLOCK special */
+  .rev-block {
+    background: rgba(201,168,76,0.04);
+    border: 1px solid rgba(201,168,76,0.18);
+    border-radius: var(--r);
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .rev-surah { font-size: 13px; color: var(--gold); font-family: 'IBM Plex Mono', monospace; margin-bottom: 6px; }
+  .rev-arabic { font-size: 20px; color: var(--gold2); letter-spacing: 1px; display: block; margin-bottom: 8px; font-family: 'Cormorant Garamond', serif; font-style: italic; }
+  .rev-body { font-size: 14px; color: var(--text2); line-height: 1.65; }
+  .rev-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    padding: 2px 7px;
+    border-radius: 10px;
+    margin: 4px 4px 0 0;
+    letter-spacing: 0.5px;
+  }
+  .tag-event { background: rgba(77,142,199,0.15); color: var(--blue); border: 1px solid rgba(77,142,199,0.25); }
+  .tag-theme { background: rgba(61,158,138,0.15); color: var(--teal); border: 1px solid rgba(61,158,138,0.25); }
+  .tag-law { background: rgba(139,111,191,0.15); color: var(--purple); border: 1px solid rgba(139,111,191,0.25); }
+  .tag-crisis { background: rgba(201,97,74,0.15); color: var(--coral); border: 1px solid rgba(201,97,74,0.25); }
+  .tag-outcome { background: rgba(90,158,106,0.15); color: var(--green); border: 1px solid rgba(90,158,106,0.25); }
+
+  /* PEOPLE CARDS */
+  .people-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+  .person-chip {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    display: flex; align-items: center; gap: 6px;
+    cursor: default;
+  }
+  .chip-prophet { background: rgba(201,168,76,0.1); border: 1px solid rgba(201,168,76,0.3); color: var(--gold2); }
+  .chip-companion { background: rgba(61,158,138,0.1); border: 1px solid rgba(61,158,138,0.25); color: var(--teal); }
+  .chip-ansar { background: rgba(90,158,106,0.1); border: 1px solid rgba(90,158,106,0.25); color: var(--green); }
+  .chip-opponent { background: rgba(201,97,74,0.1); border: 1px solid rgba(201,97,74,0.25); color: var(--coral); }
+  .chip-munafiq { background: rgba(139,111,191,0.1); border: 1px solid rgba(139,111,191,0.25); color: var(--purple); }
+  .chip-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* CHAIN DIAGRAM */
+  .chain { display: flex; flex-direction: column; gap: 0; }
+  .chain-step {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding-bottom: 16px;
+    position: relative;
+  }
+  .chain-step::before {
+    content: '';
+    position: absolute;
+    left: 10px; top: 24px;
+    width: 1px; bottom: 0;
+    background: var(--border2);
+  }
+  .chain-step:last-child::before { display: none; }
+  .chain-dot {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid var(--gold-dim);
+    background: var(--bg);
+    flex-shrink: 0;
+    margin-top: 3px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; color: var(--gold);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .chain-step.type-event .chain-dot { border-color: var(--blue); color: var(--blue); }
+  .chain-step.type-rev .chain-dot { border-color: var(--gold); color: var(--gold); }
+  .chain-step.type-outcome .chain-dot { border-color: var(--green); color: var(--green); }
+  .chain-content { flex: 1; }
+  .chain-type { font-size: 10px; font-family: 'IBM Plex Mono', monospace; letter-spacing: 1px; color: var(--text3); margin-bottom: 3px; text-transform: uppercase; }
+  .chain-text { font-size: 14px; color: var(--text2); line-height: 1.6; }
+  .chain-step.type-event .chain-type { color: var(--blue); }
+  .chain-step.type-rev .chain-type { color: var(--gold); }
+  .chain-step.type-outcome .chain-type { color: var(--green); }
+
+  /* THEMES PANEL */
+  .theme-columns { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+  .theme-card {
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .theme-icon { font-size: 22px; margin-bottom: 10px; }
+  .theme-title { font-family: 'Cormorant Garamond', serif; font-size: 19px; color: var(--gold2); margin-bottom: 8px; }
+  .theme-body { font-size: 14px; color: var(--text2); line-height: 1.65; }
+  .theme-phases { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 10px; }
+  .phase-pill {
+    font-size: 10px; font-family: 'IBM Plex Mono', monospace;
+    padding: 2px 7px; border-radius: 10px;
+    background: var(--bg4); border: 1px solid var(--border2); color: var(--text3);
+    letter-spacing: 0.3px;
+  }
+
+  /* META PANEL */
+  .meta-section { margin-bottom: 40px; }
+  .meta-heading { font-family: 'Cormorant Garamond', serif; font-size: 26px; color: var(--gold2); margin-bottom: 12px; font-weight: 300; }
+  .meta-body { font-size: 16px; color: var(--text2); line-height: 1.75; margin-bottom: 16px; }
+  .meta-body strong { color: var(--text); font-weight: 500; }
+  .progression-track {
+    display: flex; gap: 0; margin: 20px 0;
+    overflow-x: auto;
+  }
+  .prog-step {
+    flex: 1; min-width: 120px;
+    padding: 16px 14px;
+    background: var(--bg4);
+    border: 1px solid var(--border2);
+    border-right: none;
+    text-align: center;
+    position: relative;
+  }
+  .prog-step:last-child { border-right: 1px solid var(--border2); }
+  .prog-step::after {
+    content: '→';
+    position: absolute; right: -12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--gold-dim); font-size: 14px; z-index: 2;
+  }
+  .prog-step:last-child::after { display: none; }
+  .prog-num { font-size: 10px; font-family: 'IBM Plex Mono', monospace; color: var(--gold-dim); letter-spacing: 1px; display: block; margin-bottom: 4px; }
+  .prog-label { font-size: 13px; color: var(--text); font-family: 'Crimson Pro', serif; }
+  .prog-sub { font-size: 11px; color: var(--text3); margin-top: 3px; font-style: italic; }
+
+  .core-nodes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 16px 0; }
+  .core-node {
+    border-left: 3px solid var(--gold-dim);
+    padding: 10px 14px;
+    background: var(--bg4);
+    border-radius: 0 var(--r) var(--r) 0;
+  }
+  .core-node-title { font-size: 14px; color: var(--gold); margin-bottom: 4px; font-family: 'Crimson Pro', serif; }
+  .core-node-body { font-size: 13px; color: var(--text3); line-height: 1.5; }
+
+  /* GEO PANEL */
+  .geo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .geo-card {
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: var(--r);
+    padding: 18px;
+  }
+  .geo-name { font-family: 'Cormorant Garamond', serif; font-size: 20px; color: var(--gold2); margin-bottom: 6px; }
+  .geo-type { font-size: 11px; font-family: 'IBM Plex Mono', monospace; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+  .geo-body { font-size: 14px; color: var(--text2); line-height: 1.6; }
+
+  /* REVELATION EVOLUTION */
+  .rev-evo { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 16px 0; }
+  .rev-evo-col { background: var(--bg4); border: 1px solid var(--border2); border-radius: var(--r); padding: 18px; }
+  .rev-evo-title { font-size: 15px; color: var(--gold2); margin-bottom: 10px; font-family: 'Cormorant Garamond', serif; }
+  .rev-evo-body { font-size: 14px; color: var(--text2); line-height: 1.65; }
+  .rev-evo-body li { margin-bottom: 5px; padding-left: 12px; position: relative; }
+  .rev-evo-body li::before { content: '—'; position: absolute; left: 0; color: var(--text3); }
+
+  /* DIVIDERS */
+  .divider { height: 1px; background: var(--border2); margin: 28px 0; }
+  .gold-line { height: 1px; background: linear-gradient(to right, transparent, var(--gold-dim), transparent); margin: 32px 0; }
+
+  /* INTRO */
+  .intro-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    color: var(--text2);
+    line-height: 1.8;
+    max-width: 760px;
+    font-style: italic;
+    border-left: 2px solid var(--gold-dim);
+    padding-left: 20px;
+    margin-bottom: 32px;
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* SCROLL indicator */
+  .scroll-hint { font-size: 12px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; text-align: center; padding: 12px; letter-spacing: 0.5px; }
+
+  @media (max-width: 700px) {
+    .masthead { padding: 20px; }
+    .nav-inner { padding: 0 20px; }
+    .main { padding: 20px; }
+    .rev-evo { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="masthead-title">
+      <span class="masthead-arabic">السِّيرَة النَّبَوِيَّة</span>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:30px;color:var(--text);font-weight:300;letter-spacing:1px;">Seerah — A Master Knowledge Map</div>
+      <div class="masthead-sub" style="margin-top:6px;">Life of the Prophet Muḥammad ﷺ · Revelation as Core Dimension</div>
+    </div>
+    <div class="masthead-desc">A multi-layered knowledge system integrating history, revelation, people, geography, and thematic transformation.</div>
+  </div>
+</header>
+
+<nav class="nav-bar">
+  <div class="nav-inner">
+    <button class="nav-tab active" onclick="showPanel('phases')">Phases & Events</button>
+    <button class="nav-tab" onclick="showPanel('revelation')">Revelation Architecture</button>
+    <button class="nav-tab" onclick="showPanel('chains')">Cause → Revelation → Outcome</button>
+    <button class="nav-tab" onclick="showPanel('themes')">Thematic Layers</button>
+    <button class="nav-tab" onclick="showPanel('geography')">Geography</button>
+    <button class="nav-tab" onclick="showPanel('meta')">Meta-Structure</button>
+  </div>
+</nav>
+
+<main class="main">
+
+<!-- =========== PHASES PANEL =========== -->
+<section id="panel-phases" class="panel active">
+  <p class="intro-text">Seven major phases structure the Seerah. Each contains interwoven layers: events, revelation, people, and turning points. Click any phase to expand its full knowledge structure.</p>
+
+  <div class="legend">
+    <span class="legend-item"><span class="legend-dot" style="background:var(--blue)"></span> Events</span>
+    <span class="legend-item"><span class="legend-dot" style="background:var(--gold)"></span> Revelation</span>
+    <span class="legend-item"><span class="legend-dot" style="background:var(--teal)"></span> Companions</span>
+    <span class="legend-item"><span class="legend-dot" style="background:var(--coral)"></span> Opponents</span>
+    <span class="legend-item"><span class="legend-dot" style="background:var(--green)"></span> Outcomes</span>
+  </div>
+
+  <div class="phase-grid" id="phase-grid">
+
+    <!-- PHASE 0 -->
+    <div class="phase-card" onclick="togglePhase(this, 0)">
+      <div class="phase-header">
+        <div>
+          <div class="phase-num">Phase 00 · Pre-Prophethood</div>
+          <div class="phase-name">The Jāhiliyyah Context</div>
+          <div class="phase-dates">Before 610 CE · Arabia's civilisational landscape</div>
+        </div>
+        <div class="phase-toggle">+</div>
+      </div>
+      <div class="phase-body">
+        <div class="layer-tabs">
+          <button class="layer-tab active" onclick="showLayer(event, this, 'p0-events')">Events</button>
+          <button class="layer-tab" onclick="showLayer(event, this, 'p0-people')">People & Power</button>
+          <button class="layer-tab" onclick="showLayer(event, this, 'p0-context')">Context & Significance</button>
+        </div>
+
+        <div id="p0-events" class="layer-content active">
+          <div class="section-label">Key Events & Structures</div>
+          <div class="content-grid">
+            <div class="content-block">
+              <div class="block-title">The Year of the Elephant (570 CE)</div>
+              <div class="block-body">Abraha's expedition against the Kaʿbah. Destruction of the army by ababeel (birds). Birth of the Prophet ﷺ in the same year. Quraysh prestige elevated — guardians of the inviolable sanctuary.</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">Arabian Tribal System</div>
+              <div class="block-body">ʿAṣabiyyah (tribal solidarity) as the operating social logic. No centralised state. Customary law (urf), blood feuds, and the sharaf (honour) economy. Cycle of vengeance (tha'r) structurally perpetual.</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">Hilf al-Fuḍūl (~590 CE)</div>
+              <div class="block-body">Alliance to protect the weak and uphold justice in Makkah. The Prophet ﷺ participated as a young man. Explicitly praised by him in later life: "I would respond to it even today." Seeds of a justice-consciousness predating prophethood.</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">The Qurayshi Factions</div>
+              <div class="block-body">Mutayyibun (Perfumed Ones) vs Aḥlāf (Confederates) — two rival coalitions within Quraysh. Control of the Kaʿbah (Ḥijāba), water (Siqāya), and trade caravans distributed across clans. Power was plural and contested.</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">Trade Networks & Markets</div>
+              <div class="block-body">Annual fairs (ʿUkāẓ, Dhū al-Majāz, Majanna) as cultural-economic nexuses. Two great caravans: Syria (summer) and Yemen (winter). Quraysh as economic hegemon. Riba (usury) structurally embedded.</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">Religious Landscape</div>
+              <div class="block-body">360 idols in the Kaʿbah. Hanifs — seekers of the Abrahamic monotheism (Zayd ibn ʿAmr, Waraqa ibn Nawfal). Jewish tribes in Hijaz (Banū Qaynuqāʿ, Naḍīr, Qurayẓah). Christian settlements in Syria and Najrān. Zoroastrian Persia on the horizon.</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="p0-people" class="layer-content">
+          <div class="section-label">Key Figures</div>
+          <div class="people-grid">
+            <span class="person-chip chip-prophet">ﷺ The Prophet (born ~570 CE)</span>
+            <span class="person-chip chip-companion">ʿAbd al-Muṭṭalib (grandfather, guardian)</span>
+            <span class="person-chip chip-companion">Āminah (mother)</span>
+            <span class="person-chip chip-companion">Ḥalīmah al-Saʿdiyyah (wet-nurse)</span>
+            <span class="person-chip chip-companion">Abū Ṭālib (uncle, later guardian)</span>
+            <span class="person-chip chip-companion">Waraqa ibn Nawfal (Christian Hanif)</span>
+            <span class="person-chip chip-opponent">Abraha (Abyssinian viceroy)</span>
+          </div>
+          <div class="section-label" style="margin-top:16px;">Prophet's Early Life — Timeline</div>
+          <div class="content-block">
+            <div class="block-body">
+              <strong>570:</strong> Born in Makkah. Father ʿAbdullāh had died before birth. ·
+              <strong>~571:</strong> Sent to Banū Saʿd with Ḥalīmah. Chest-opening incident (Shaqq al-Ṣadr). ·
+              <strong>~576:</strong> Mother Āminah dies at Abwāʾ. Grandfather takes custody. ·
+              <strong>~578:</strong> ʿAbd al-Muṭṭalib dies. Abū Ṭālib becomes guardian. ·
+              <strong>~582:</strong> First journey to Syria with Abū Ṭālib. Monk Baḥīrā recognises him. ·
+              <strong>~595:</strong> Leads trade caravan for Khadījah ؓ. Marriage follows.
+            </div>
+          </div>
+        </div>
+
+        <div id="p0-context" class="layer-content">
+          <div class="section-label">Why This Phase Matters</div>
+          <div class="content-block" style="grid-column:1/-1">
+            <div class="block-body">
+              The Jāhiliyyah is not merely a backdrop — it is the patient the Seerah will heal. The Prophet ﷺ's immersion in this world before prophethood means the message was crafted precisely against its grain: tribal loyalty → ummah solidarity; honour economy → taqwā-based ethics; structural injustice → a divine legal order. His nickname "al-Amīn" (the Trustworthy) pre-dates revelation — his character was already a living critique of the age. The Qurayshi power structure (clan alliances, trade hegemony, custodianship of the Kaʿbah) explains the specific resistance he would face. No other Arabian leader could topple this structure; it required a transcendent claim.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 1 -->
+    <div class="phase-card" onclick="togglePhase(this, 1)">
+      <div class="phase-header">
+        <div>
+          <div class="phase-num">Phase 01 · Early Meccan</div>
+          <div class="phase-name">The First Light</div>
+          <div class="phase-dates">610–615 CE · The underground dawah</div>
+        </div>
+        <div class="phase-toggle">+</div>
+      </div>
+      <div class="phase-body">
+        <div class="layer-tabs">
+          <button class="layer-tab active" onclick="showLayer(event, this, 'p1-events')">Events</button>
+          <button class="layer-tab" onclick="showLayer(event, this, 'p1-rev')">Revelation</button>
+          <button class="layer-tab" onclick="showLayer(event, this, 'p1-people')">People</button>
+        </div>
+
+        <div id="p1-events" class="layer-content active">
+          <div class="section-label">Key Events</div>
+          <div class="content-grid">
+            <div class="content-block">
+              <div class="block-title">First Revelation — Ghār Ḥirāʾ (610 CE)</div>
+              <div class="block-body">The angel Jibrīl ﻉ. "Iqraʾ bismi rabbika…" (Read in the name of your Lord). Trembling, return to Khadījah ؓ. Waraqa's confirmation: "This is the Nāmūs who came to Mūsā." The Fatrah (gap in revelation) follows. Then al-Muddaththir: "Arise and warn."</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">Secret Dawah (~610–613)</div>
+              <div class="block-body">Dawah begins in private circles. The "Dār al-Arqam" as gathering house. First converts: Khadījah, Abū Bakr, ʿAlī, Zayd ibn Ḥārithah, then a wave via Abū Bakr's network (ʿUthmān, Zubayr, ʿAbd al-Raḥmān ibn ʿAwf, Saʿd ibn Abī Waqqāṣ, Ṭalḥah). Estimated ~40 early Muslims.</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">Public Declaration (~613 CE)</div>
+              <div class="block-body">Ṣafā Hill announcement: "O people of Quraysh!" Abū Lahab's response: "Tabban lak!" Hostility crystallises. The message shifts from whispered to proclaimed. This triggers persecution.</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">Persecution of the Weak</div>
+              <div class="block-body">Bilāl ibn Rabāḥ tortured by Umayya ibn Khalaf. Abū Bakr ransoms him. ʿĀmmār and Sumayyah — Sumayyah becomes Islam's first martyr (killed by Abū Jahl). The pattern: the wealthy protected; the enslaved, poor, and weak bear the violence.</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="p1-rev" class="layer-content">
+          <div class="section-label">Revelation in This Phase</div>
+
+          <div class="rev-block">
+            <div class="rev-surah">Sūrat al-ʿAlaq (96) · First five āyāt</div>
+            <span class="rev-arabic">اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ</span>
+            <div class="rev-body">The foundational act of prophethood. Knowledge (ʿilm) is the first divine command. Reading "in the name of" establishes tawḥīd as the ground of all knowledge. The pen (qalam) signals a civilisational project, not merely individual piety.</div>
+            <span class="rev-tag tag-event">First Revelation</span>
+            <span class="rev-tag tag-theme">Tawḥīd</span>
+            <span class="rev-tag tag-theme">ʿIlm (Knowledge)</span>
+          </div>
+
+          <div class="rev-block">
+            <div class="rev-surah">Sūrat al-Muddaththir (74) · Post-Fatrah</div>
+            <span class="rev-arabic">يَا أَيُّهَا الْمُدَّثِّرُ قُمْ فَأَنذِرْ</span>
+            <div class="rev-body">The shift from personal experience to public mission. "Arise and warn" — the prophetic commission begins. Ṭahāra (purity), abandonment of idols, patience amid suffering — the foundations of dawah discipline.</div>
+            <span class="rev-tag tag-event">Commission to Preach</span>
+            <span class="rev-tag tag-theme">Indhār (Warning)</span>
+          </div>
+
+          <div class="rev-block">
+            <div class="rev-surah">Early Meccan Surahs: al-Masad (111), al-Kāfirūn (109), al-Fātiḥah (1), al-Ikhlāṣ (112)</div>
+            <div class="rev-body">Core theological declarations: absolute tawḥīd (Ikhlāṣ), total dissociation from shirk (Kāfirūn), condemnation of specific opposition (Masad). Al-Fātiḥah establishes the prayer structure and the ummah's relational posture to Allah.</div>
+            <span class="rev-tag tag-theme">Tawḥīd</span>
+            <span class="rev-tag tag-theme">Ākhirah</span>
+            <span class="rev-tag tag-crisis">Persecution Response</span>
+          </div>
+
+          <div class="section-label" style="margin-top:20px;">Meccan Revelation Style</div>
+          <div class="content-block">
+            <div class="block-body">Short surahs. Intense rhythmic prose (sajʿ). Oaths (qasam) opening major surahs — invoking cosmic phenomena to anchor transcendent truths. Focus: the soul, resurrection, moral accountability, divine unity. Absence of legal content — the community is not yet capable of receiving it. Revelation builds ʿaqīdah before sharīʿah.</div>
+          </div>
+        </div>
+
+        <div id="p1-people" class="layer-content">
+          <div class="section-label">People & Power</div>
+          <div class="people-grid">
+            <span class="person-chip chip-prophet">ﷺ The Prophet — 40 years old at first revelation</span>
+            <span class="person-chip chip-companion">Khadījah ؓ — First believer, anchor of support</span>
+            <span class="person-chip chip-companion">Abū Bakr ؓ — First adult male believer; networker</span>
+            <span class="person-chip chip-companion">ʿAlī ibn Abī Ṭālib ؓ — First youth believer</span>
+            <span class="person-chip chip-companion">Zayd ibn Ḥārithah ؓ — Freed slave, adopted son</span>
+            <span class="person-chip chip-companion">Bilāl ibn Rabāḥ ؓ — Symbol of the oppressed</span>
+            <span class="person-chip chip-companion">Sumayyah ؓ — First martyr of Islam</span>
+            <span class="person-chip chip-opponent">Abū Jahl — Chief ideological adversary</span>
+            <span class="person-chip chip-opponent">Abū Lahab — Uncle, primary enemy within family</span>
+            <span class="person-chip chip-opponent">Umayya ibn Khalaf — torturer of Bilāl</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 2 -->
+    <div class="phase-card" onclick="togglePhase(this, 2)">
+      <div class="phase-header">
+        <div>
+          <div class="phase-num">Phase 02 · Late Meccan</div>
+          <div class="phase-name">Pressure & Preparation</div>
+          <div class="phase-dates">615–622 CE · Escalating crisis, Isrāʾ & Miʿrāj, Bayyʿah</div>
+        </div>
+        <div class="phase-toggle">+</div>
+      </div>
+      <div class="phase-body">
+        <div class="layer-tabs">
+          <button class="layer-tab active" onclick="showLayer(event, this, 'p2-events')">Events</button>
+          <button class="layer-tab" onclick="showLayer(event, this, 'p2-rev')">Revelation</button>
+          <button class="layer-tab" onclick="showLayer(event, this, 'p2-people')">People</button>
+        </div>
+
+        <div id="p2-events" class="layer-content active">
+          <div class="section-label">Key Events & Turning Points</div>
+          <div class="content-grid">
+            <div class="content-block">
+              <div class="block-title">First Hijrah to Abyssinia (615 CE)</div>
+              <div class="block-body">~83 men, 18 women seek refuge under Najāshī (Negus). Quraysh delegation fails to extradite them. ʿAmr ibn al-ʿĀṣ leads the opposition. Najāshī's protection: a lesson in statecraft — the first international asylum in Islamic history. Revelation of Sūrat Maryam recited before the king.</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">ʿĀm al-Ḥuzn — Year of Grief (619 CE)</div>
+              <div class="block-body">Death of Khadījah ؓ (25 years of marriage, support, and love). Death of Abū Ṭālib (tribal protection withdrawn). The double loss strips the Prophet ﷺ of both personal sanctuary and political shield. Quraysh intensifies persecution. Refusal of Ṭāʾif's leaders — stoning, blood-soaked sandals. Al-Mutʿim ibn ʿAdī extends protection.</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">Isrāʾ wa Miʿrāj (~620 CE)</div>
+              <div class="block-body">Night journey from Makkah to Jerusalem (al-Masjid al-Aqṣā), then ascension through the heavens. Meeting with prophets. The five daily prayers gifted directly. The command was originally fifty — reduced through intercession by Mūsā ﻉ. Theological pivot: prayer (ṣalāh) becomes the structural axis of Islamic life.</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">Bayʿat al-ʿAqabah I & II (621–622 CE)</div>
+              <div class="block-body">First pledge: 12 men from Madinah (Aws & Khazraj). Musʿab ibn ʿUmayr sent as first ambassador and teacher. Second pledge: 73 men, 2 women. The Prophet ﷺ asks for protection like their own families. The ʿAqabah pledges: the social contract of the Medinan state before the Hijrah occurs.</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">The Boycott (617–619 CE)</div>
+              <div class="block-body">Quraysh imposes total economic and social boycott on Banū Hāshim and Banū Muṭṭalib. Three years in Shiʿb Abī Ṭālib. Starvation; eating leaves. Document of boycott hung in the Kaʿbah — reportedly eaten by termites (a sign). Alliance begins to crack: ʿĀṭif ibn ʿĀmir and others break the boycott.</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="p2-rev" class="layer-content">
+          <div class="section-label">Revelation in This Phase</div>
+
+          <div class="rev-block">
+            <div class="rev-surah">Sūrat al-Isrāʾ (17) · The Night Journey</div>
+            <div class="rev-body">Revealed after the miraculous journey. Condenses Abrahamic prophethood, ethical commandments (do not associate partners, honour parents, do not kill unlawfully, give rights), and the finality of Muḥammad's ﷺ mission. Bridges the prophetic lineage: Jerusalem as connective node.</div>
+            <span class="rev-tag tag-event">Isrāʾ & Miʿrāj</span>
+            <span class="rev-tag tag-theme">Ethics & Law</span>
+          </div>
+
+          <div class="rev-block">
+            <div class="rev-surah">Sūrat al-Kahf (18) · A Protection</div>
+            <div class="rev-body">Revealed during persecution — recommended for weekly recitation especially on Fridays. Four narratives: Companions of the Cave (faithfulness under tyranny), Man of Two Gardens (wealth vs tawāḍuʿ), Mūsā and Khiḍr (limits of human knowledge), Dhū al-Qarnayn (just sovereignty). Each addresses a test the community will face.</div>
+            <span class="rev-tag tag-crisis">Persecution</span>
+            <span class="rev-tag tag-theme">Steadfastness</span>
+            <span class="rev-tag tag-theme">Divine Wisdom</span>
+          </div>
+
+          <div class="rev-block">
+            <div class="rev-surah">Sūrat Yūsuf (12) · Comfort in Grief</div>
+            <div class="rev-body">Revealed in the Year of Grief. "We narrate to you the best of stories." Yūsuf's patience through injustice, imprisonment, and eventual triumph is a mirror for the Prophet's ﷺ situation. The complete story arc: tribulation → reliance → divine reversal. Pattern-teaching through narrative.</div>
+            <span class="rev-tag tag-event">Year of Grief</span>
+            <span class="rev-tag tag-theme">Ṣabr</span>
+            <span class="rev-tag tag-theme">Tawakkul</span>
+          </div>
+
+          <div class="rev-block">
+            <div class="rev-surah">Sūrat Maryam (19) · Diplomatic Revelation</div>
+            <div class="rev-body">Recited before Najāshī. The stories of Maryam, ʿĪsā, Zakariyyā — establishing Islam's relationship to Christianity through divine narrative. The Negus wept. A revelation performing diplomacy in real time.</div>
+            <span class="rev-tag tag-event">Abyssinian Migration</span>
+            <span class="rev-tag tag-theme">Prophetic Continuity</span>
+          </div>
+        </div>
+
+        <div id="p2-people" class="layer-content">
+          <div class="section-label">Key Figures</div>
+          <div class="people-grid">
+            <span class="person-chip chip-companion">ʿUmar ibn al-Khaṭṭāb ؓ — Converts ~616 CE; power shift</span>
+            <span class="person-chip chip-companion">Ḥamzah ibn ʿAbd al-Muṭṭalib ؓ — Converts; military deterrence</span>
+            <span class="person-chip chip-companion">Musʿab ibn ʿUmayr ؓ — First ambassador to Madinah</span>
+            <span class="person-chip chip-companion">Jaʿfar ibn Abī Ṭālib ؓ — Leads Abyssinian delegation</span>
+            <span class="person-chip chip-companion">Najāshī — Abyssinian king; protector</span>
+            <span class="person-chip chip-opponent">Abū Sufyān — Political opponent (later converts)</span>
+            <span class="person-chip chip-opponent">Walīd ibn al-Mughīrah — Chief ideological architect of anti-Islam rhetoric</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 3 -->
+    <div class="phase-card" onclick="togglePhase(this, 3)">
+      <div class="phase-header">
+        <div>
+          <div class="phase-num">Phase 03 · Hijrah</div>
+          <div class="phase-name">The Great Migration</div>
+          <div class="phase-dates">622 CE · The pivot of history — Year 1 AH</div>
+        </div>
+        <div class="phase-toggle">+</div>
+      </div>
+      <div class="phase-body">
+        <div class="layer-tabs">
+          <button class="layer-tab active" onclick="showLayer(event, this, 'p3-events')">Events</button>
+          <button class="layer-tab" onclick="showLayer(event, this, 'p3-rev')">Revelation</button>
+          <button class="layer-tab" onclick="showLayer(event, this, 'p3-sig')">Significance</button>
+        </div>
+
+        <div id="p3-events" class="layer-content active">
+          <div class="content-grid">
+            <div class="content-block">
+              <div class="block-title">The Assassination Plot</div>
+              <div class="block-body">Dār al-Nadwah: Quraysh resolves that one man from each clan will strike simultaneously so blood guilt cannot be pinned to any one family. ʿAlī ؓ sleeps in the Prophet's ﷺ bed as decoy. Jibrīl ﻉ brings permission to depart (Q 8:30).</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">Cave of Thawr</div>
+              <div class="block-body">Three days in hiding. Abū Bakr ؓ with him. "Do not grieve; Allah is with us." Spider's web and dove's nest over the cave entrance — Quraysh search party turns back. Asmāʾ bint Abī Bakr ؓ brings provisions; earns the title "Dhāt al-Niṭāqayn."</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">Route & Arrival in Madinah (622 CE)</div>
+              <div class="block-body">Southern route via coast, avoiding main roads. Guided by ʿAbdullāh ibn Urayqiṭ. Stop at Qubāʾ: first mosque in Islamic history built. Arrival in Madinah — the chant "Ṭalaʿa al-Badru ʿAlaynā." Lottery to select the host (Abū Ayyūb al-Anṣārī).</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">Immediate Institutions</div>
+              <div class="block-body">Al-Masjid al-Nabawī constructed. Brotherhood (Muʾākhāh) between Muhājirūn and Anṣār — the most radical act of social solidarity in the ancient world. The Ṣaḥīfat al-Madīnah (Constitution of Madinah): multi-confessional governance document. The Adhān introduced.</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="p3-rev" class="layer-content">
+          <div class="section-label">Revelation Marking the Pivot</div>
+          <div class="rev-block">
+            <div class="rev-surah">Q 8:30 — The Plot Revealed</div>
+            <span class="rev-arabic">وَإِذْ يَمْكُرُ بِكَ الَّذِينَ كَفَرُوا</span>
+            <div class="rev-body">Allah informs the Prophet ﷺ of the assassination plan — divine protection as the trigger for the Hijrah. Revelation functions here as strategic intelligence.</div>
+            <span class="rev-tag tag-event">Assassination Plot</span>
+            <span class="rev-tag tag-outcome">Permission to Migrate</span>
+          </div>
+          <div class="rev-block">
+            <div class="rev-surah">Q 9:40 — "Allah is with us"</div>
+            <span class="rev-arabic">إِلَّا تَنصُرُوهُ فَقَدْ نَصَرَهُ اللَّهُ</span>
+            <div class="rev-body">Revealed retrospectively about the cave incident. The divine guarantee of protection encapsulated in a moment of human vulnerability. "Do not grieve — Allah is with us." Tawakkul operationalised.</div>
+            <span class="rev-tag tag-event">Cave of Thawr</span>
+            <span class="rev-tag tag-theme">Tawakkul</span>
+          </div>
+          <div class="rev-block">
+            <div class="rev-surah">Q 22:39–40 — First Āyāh Permitting Warfare</div>
+            <div class="rev-body">Revealed after arrival in Madinah. Permission (idhna) to fight those who have been wronged. The shift from ṣabr to qitāl. This verse marks the beginning of the Medinan legal framework around defence.</div>
+            <span class="rev-tag tag-law">First Permission for Jihad</span>
+            <span class="rev-tag tag-outcome">Military Framework</span>
+          </div>
+        </div>
+
+        <div id="p3-sig" class="layer-content">
+          <div class="section-label">Why the Hijrah is the Pivot of History</div>
+          <div class="content-block" style="grid-column:1/-1">
+            <div class="block-body">
+              The Hijrah is not merely a migration — it is a civilisational birth moment. The Islamic calendar begins here, not at the first revelation. This tells us something profound: Islam's marking of time is not from the descent of scripture but from the founding of community. The ummah's emergence into structured, political life is what inaugurates the Islamic reckoning. The Brotherhood (Muʾākhāh) instantly dissolved tribal affiliation as the primary social category — it was replaced by faith-based solidarity. The Constitution of Madinah is arguably the first multi-religious governance document in world history: it created a single ummah comprising Muslims, Jews, and allied tribes, each with defined rights and obligations. Within six months of arrival, the Prophet ﷺ had: built a mosque (spiritual centre), established brotherhood (social solidarity), negotiated a constitution (political framework), and introduced the adhān (identity marker). This is compressed state-building of extraordinary sophistication.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 4 -->
+    <div class="phase-card" onclick="togglePhase(this, 4)">
+      <div class="phase-header">
+        <div>
+          <div class="phase-num">Phase 04 · Early Medinan</div>
+          <div class="phase-name">State-Building & First Trials</div>
+          <div class="phase-dates">1–5 AH / 622–627 CE · Badr, Uḥud, Khandaq</div>
+        </div>
+        <div class="phase-toggle">+</div>
+      </div>
+      <div class="phase-body">
+        <div class="layer-tabs">
+          <button class="layer-tab active" onclick="showLayer(event, this, 'p4-events')">Events</button>
+          <button class="layer-tab" onclick="showLayer(event, this, 'p4-rev')">Revelation</button>
+          <button class="layer-tab" onclick="showLayer(event, this, 'p4-people')">People</button>
+        </div>
+
+        <div id="p4-events" class="layer-content active">
+          <div class="content-grid">
+            <div class="content-block">
+              <div class="block-title">Battle of Badr (2 AH / 624 CE)</div>
+              <div class="block-body">313 vs ~1000 (estimate). Quraysh caravan redirected; army sent. Prophet ﷺ consults companions — Miqdad and Saʿd ibn Muʿādh affirm. Victory: 70 Quraysh killed, 70 captured. Ransom policy for captives (with literacy condition for the poor). Turning point: the Muslim state proves militarily viable.</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">Battle of Uḥud (3 AH / 625 CE)</div>
+              <div class="block-body">Initial Muslim advantage reversed when archers leave their post (against explicit command). Ḥamzah ؓ martyred and mutilated. Prophet ﷺ wounded; rumour of his death causes panic. Revelation responds with a sustained multi-āyah analysis of the defeat's causes. A Qurʾānic post-mortem unlike any other.</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">Battle of the Trench / Khandaq (5 AH / 627 CE)</div>
+              <div class="block-body">Salmān al-Fārisī's strategic advice: dig a trench. 10,000-strong coalition (Aḥzāb). Betrayal of Banū Qurayẓah violates constitution. 27-day siege broken by divine intervention (wind, Nuʿaym ibn Masʿūd's strategic deception). Revelation: Q 33. The munāfiqūn exposed during crisis.</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">Change of Qiblah (2 AH)</div>
+              <div class="block-body">Prayer direction shifts from Jerusalem to Makkah. Revelation: Q 2:142–145. A test of obedience — and a declaration of independence from the Abrahamic traditions under which Islam had been contextualised. The Kaʿbah as the new symbolic centre of humanity's spiritual axis.</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">Legislation Wave</div>
+              <div class="block-body">Ramadan fasting (Q 2:183). Zakāh formalised. Prohibition of khamr in stages. Qiblah change. Rules of marriage and divorce beginning to emerge. The community is now large enough and stable enough to receive law.</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="p4-rev" class="layer-content">
+          <div class="section-label">Revelation in This Phase</div>
+
+          <div class="rev-block">
+            <div class="rev-surah">Sūrat al-Baqarah (2) — The Medinan Constitution</div>
+            <div class="rev-body">Longest surah. Reveals over the early Medinan period. Contents: theology (Āyat al-Kursī), Abrahamic history (Ibrahim's prayer for Makkah), law (qiblah, fasting, zakāh, hajj rites, inheritance, marriage), and the foundational challenge to Banū Isrāʾīl and the munāfiqūn. The Qur'an's legislative nucleus.</div>
+            <span class="rev-tag tag-law">Comprehensive Legislation</span>
+            <span class="rev-tag tag-theme">Community Identity</span>
+          </div>
+
+          <div class="rev-block">
+            <div class="rev-surah">Sūrat Āl ʿImrān (3) — Post-Badr & Uḥud</div>
+            <div class="rev-body">Revelations following Badr (victory analysis) and Uḥud (defeat analysis). The question: "Why did this happen to us?" — answered with precision. Disobedience of archers named. Consolation to believers. The nature of shahādah (martyrdom). Theological response to Christian claims about ʿĪsā.</div>
+            <span class="rev-tag tag-event">Uḥud Analysis</span>
+            <span class="rev-tag tag-crisis">Defeat Theology</span>
+          </div>
+
+          <div class="rev-block">
+            <div class="rev-surah">Sūrat al-Aḥzāb (33) — The Siege</div>
+            <div class="rev-body">Revealed during and after the Khandaq. Exposes munāfiqūn (vv. 12–20). Commands on the Prophet's ﷺ household. The verse of ḥijāb (v. 59). Marriage of the Prophet ﷺ to Zaynab bint Jaḥsh — and the abolition of adopted-son taboo (v. 37). Social legislation embedded in crisis narrative.</div>
+            <span class="rev-tag tag-event">Khandaq</span>
+            <span class="rev-tag tag-law">Ḥijāb, Marriage Law</span>
+            <span class="rev-tag tag-theme">Munāfiqūn Exposed</span>
+          </div>
+
+          <div class="rev-block">
+            <div class="rev-surah">Sūrat al-Nisāʾ (4) & al-Māʾidah (5) — Women & Law</div>
+            <div class="rev-body">Comprehensive legislation on women's rights, inheritance, marriage, and family. Al-Māʾidah (revealed last or near-last) finalises food law, contracts, and the prohibition of wine. "Today I have completed for you your religion" — Q 5:3, revealed at Ḥajjat al-Wadāʿ. The endpoint of legal revelation.</div>
+            <span class="rev-tag tag-law">Women's Rights</span>
+            <span class="rev-tag tag-law">Inheritance</span>
+            <span class="rev-tag tag-law">Contracts</span>
+          </div>
+        </div>
+
+        <div id="p4-people" class="layer-content">
+          <div class="people-grid">
+            <span class="person-chip chip-companion">Salmān al-Fārisī ؓ — Persian strategist (Khandaq)</span>
+            <span class="person-chip chip-companion">Saʿd ibn Muʿādh ؓ — Anṣārī leader, Badr consul</span>
+            <span class="person-chip chip-companion">ʿAmmār ibn Yāsir ؓ — Builder of mosques</span>
+            <span class="person-chip chip-companion">Ḥamzah ؓ — Lion of Allah, martyr at Uḥud</span>
+            <span class="person-chip chip-munafiq">ʿAbdullāh ibn Ubayy — Chief munāfiq of Madinah</span>
+            <span class="person-chip chip-opponent">Abū Sufyān — Commands Quraysh at Badr, Uḥud, Khandaq</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 5 -->
+    <div class="phase-card" onclick="togglePhase(this, 5)">
+      <div class="phase-header">
+        <div>
+          <div class="phase-num">Phase 05 · Late Medinan</div>
+          <div class="phase-name">Expansion & Consolidation</div>
+          <div class="phase-dates">6–8 AH / 628–630 CE · Ḥudaybiyyah, Khaybar, Fatḥ Makkah</div>
+        </div>
+        <div class="phase-toggle">+</div>
+      </div>
+      <div class="phase-body">
+        <div class="layer-tabs">
+          <button class="layer-tab active" onclick="showLayer(event, this, 'p5-events')">Events</button>
+          <button class="layer-tab" onclick="showLayer(event, this, 'p5-rev')">Revelation</button>
+          <button class="layer-tab" onclick="showLayer(event, this, 'p5-dip')">Diplomacy</button>
+        </div>
+
+        <div id="p5-events" class="layer-content active">
+          <div class="content-grid">
+            <div class="content-block">
+              <div class="block-title">Treaty of Ḥudaybiyyah (6 AH / 628 CE)</div>
+              <div class="block-body">Muslims turned back from Makkah. 10-year truce signed. Conditions apparently humiliating (name "Muḥammad ibn ʿAbdillāh" not "Rasūlullāh"). Companions grieve. Umar ؓ questions. Revelation: "We have opened for you a clear opening" (Q 48:1). Within two years: thousands enter Islam. Diplomatic masterstroke.</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">Letters to Rulers</div>
+              <div class="block-body">Post-Ḥudaybiyyah: letters sent to Heraclius (Byzantium), Khosrow (Persia), Najāshī (Abyssinia), Muqawqis (Egypt), and Arab rulers. Heraclius's private acknowledgment recorded in Ṣaḥīḥ al-Bukhārī. Khosrow tears the letter — his empire tears apart. Prophetic insight into imperial decline.</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">Conquest of Khaybar (7 AH / 629 CE)</div>
+              <div class="block-body">Fortified Jewish settlements north of Madinah. The banner given to ʿAlī ؓ — "a man who loves Allah and His Messenger." Agricultural economy integrated. Ṣafiyyah bint Ḥuyayy among captives, later married to Prophet ﷺ. Poison attempt by a Jewish woman — tests the ummah's response to treachery.</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">Fatḥ Makkah (8 AH / 630 CE)</div>
+              <div class="block-body">Quraysh violates Ḥudaybiyyah by attacking Banū Khuzāʿah. Army of 10,000. Entry without significant resistance. "Truth has come and falsehood has perished" (Q 17:81). General amnesty declared. 360 idols destroyed. Bilāl ؓ calls adhān from the roof of the Kaʿbah. The transformation of Makkah from the city of opposition to the spiritual capital of Islam.</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="p5-rev" class="layer-content">
+          <div class="rev-block">
+            <div class="rev-surah">Sūrat al-Fatḥ (48) — The "Victory" of Ḥudaybiyyah</div>
+            <span class="rev-arabic">إِنَّا فَتَحْنَا لَكَ فَتْحًا مُّبِينًا</span>
+            <div class="rev-body">Revealed immediately after the treaty the companions deemed a defeat. Allah reframes it as a clear opening (fatḥ mubīn). The vision of entering Makkah confirmed. This surah teaches the deepest Qurʾānic epistemology: apparent setback as concealed victory. Revelation correcting human perception.</div>
+            <span class="rev-tag tag-event">Ḥudaybiyyah</span>
+            <span class="rev-tag tag-theme">Divine Reframing</span>
+            <span class="rev-tag tag-outcome">Mass Conversions Follow</span>
+          </div>
+          <div class="rev-block">
+            <div class="rev-surah">Sūrat al-Tawbah (9) — No Basmallah</div>
+            <div class="rev-body">The only surah without Basmallah — indicating its severity. Expels polytheists from the Ḥarām after treaty violations. Reveals the munāfiqūn in detail. Introduces jizyah for People of the Book. The final word on Muslim-non-Muslim political relations in the Arabian context.</div>
+            <span class="rev-tag tag-law">Political Law</span>
+            <span class="rev-tag tag-theme">Munāfiqūn</span>
+            <span class="rev-tag tag-law">Jizyah</span>
+          </div>
+        </div>
+
+        <div id="p5-dip" class="layer-content">
+          <div class="section-label">Diplomatic Architecture</div>
+          <div class="content-grid">
+            <div class="content-block">
+              <div class="block-title">Ḥudaybiyyah's Diplomatic Logic</div>
+              <div class="block-body">The Prophet ﷺ accepted humiliating terms because: (1) the truce stopped military attrition; (2) freed Muslim energy for dawah; (3) travel and trade contacts brought thousands to Islam; (4) it demonstrated that Muslims could keep agreements — establishing trust. Strategic patience over tactical pride.</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">The Letters as Prophetic Vision</div>
+              <div class="block-body">Sending letters to the two superpowers of the age (Byzantium and Persia) was an act of extraordinary audacity for a leader of a small Arabian city-state. It also established a precedent: the message of Islam is universal and addressed to those in power. The Prophet ﷺ names himself "Messenger of Allah" in letters to emperors — refusing to shrink.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 6 -->
+    <div class="phase-card" onclick="togglePhase(this, 6)">
+      <div class="phase-header">
+        <div>
+          <div class="phase-num">Phase 06 · Final Years</div>
+          <div class="phase-name">Completion of the Message</div>
+          <div class="phase-dates">9–11 AH / 631–632 CE · Ḥajjat al-Wadāʿ, Wafāh</div>
+        </div>
+        <div class="phase-toggle">+</div>
+      </div>
+      <div class="phase-body">
+        <div class="layer-tabs">
+          <button class="layer-tab active" onclick="showLayer(event, this, 'p6-events')">Events</button>
+          <button class="layer-tab" onclick="showLayer(event, this, 'p6-rev')">Final Revelation</button>
+          <button class="layer-tab" onclick="showLayer(event, this, 'p6-legacy')">Legacy</button>
+        </div>
+
+        <div id="p6-events" class="layer-content active">
+          <div class="content-grid">
+            <div class="content-block">
+              <div class="block-title">ʿĀm al-Wufūd — Year of Delegations (9 AH)</div>
+              <div class="block-body">Tribes across Arabia send delegations to Madinah to enter Islam. The Seerah shifts from military to diplomatic-spiritual. Thaqīf, Tamīm, Kindah, Ḥanīfah and dozens more. The Prophet ﷺ manages hundreds of political and religious conversations simultaneously.</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">Battle of Tabūk (9 AH)</div>
+              <div class="block-body">Major expedition north toward Byzantine frontier — the most demanding. Heat, distance, scarcity. Three companions stay behind without excuse — their boycott and repentance (Q 9:118). The test of material sacrifice: revelation praises those who gave "until it hurt."</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">Ḥajjat al-Wadāʿ — The Farewell Pilgrimage (10 AH / 632 CE)</div>
+              <div class="block-body">~100,000 companions present. The Farewell Sermon: "Your blood and property are sacred to you. Women's rights. You have been left with what, if you hold to it, you will never go astray: the Book of Allah and the Sunnah." Q 5:3 revealed: "Today I have completed your religion." Jibrīl asks: have you conveyed? "O Allah, bear witness."</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">The Wafāh (11 AH / 632 CE)</div>
+              <div class="block-body">Illness begins. Final days: leading prayer from behind Abū Bakr ؓ. "Protect the prayer; protect the prayer; and those whom your right hand possesses." Final words reported as "Al-Rafīq al-Aʿlā" (The Highest Companion). Death in ʿĀʾishah's ؓ chamber, head on her chest. Abū Bakr ؓ: "Whoever worshipped Muḥammad — Muḥammad has died. Whoever worshipped Allah — Allah lives and does not die."</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="p6-rev" class="layer-content">
+          <div class="rev-block">
+            <div class="rev-surah">Q 5:3 — Completion of Religion</div>
+            <span class="rev-arabic">الْيَوْمَ أَكْمَلْتُ لَكُمْ دِينَكُمْ</span>
+            <div class="rev-body">Revealed at ʿArafāt on the Day of Nahr. Ibn ʿAbbās reports that a Jewish scholar told ʿUmar: "If this verse had been revealed to us, we would have made that day a feast." ʿUmar: "We know the day and the place it was revealed — it was itself a day of two celebrations." The sealing of divine guidance.</div>
+            <span class="rev-tag tag-event">Ḥajjat al-Wadāʿ</span>
+            <span class="rev-tag tag-theme">Completion of Dīn</span>
+          </div>
+          <div class="rev-block">
+            <div class="rev-surah">Sūrat al-Naṣr (110) — The Signal</div>
+            <span class="rev-arabic">إِذَا جَاءَ نَصْرُ اللَّهِ وَالْفَتْحُ</span>
+            <div class="rev-body">Revealed near the end. Ibn ʿAbbās understood it as the announcement of the Prophet's ﷺ approaching death. "Glorify your Lord and seek His forgiveness — He is ever accepting of repentance." The Seerah ends as it began: in dhikr and istighfār, the essence of human posture before the divine.</div>
+            <span class="rev-tag tag-theme">Closure</span>
+            <span class="rev-tag tag-theme">Tawbah</span>
+          </div>
+          <div class="rev-block">
+            <div class="rev-surah">Q 2:281 — Reportedly Last Verse Revealed</div>
+            <span class="rev-arabic">وَاتَّقُوا يَوْمًا تُرْجَعُونَ فِيهِ إِلَى اللَّهِ</span>
+            <div class="rev-body">According to some narrations, the last āyah revealed. The final word of revelation is a reminder of the Day of Return. The Qur'an opens with praise of Allah and ends — in chronological revelation — with a reminder of return to Him.</div>
+            <span class="rev-tag tag-theme">Ākhirah</span>
+            <span class="rev-tag tag-theme">Final Word</span>
+          </div>
+        </div>
+
+        <div id="p6-legacy" class="layer-content">
+          <div class="content-grid">
+            <div class="content-block">
+              <div class="block-title">What Was Left</div>
+              <div class="block-body">The Qurʾān — preserved orally by thousands, compiled under Abū Bakr ؓ. The Sunnah — recorded through companions, later systematised. A community spanning Arabia. A constitutional model for multi-ethnic governance. A civilisational ethics framework that would build empires, sciences, and arts for centuries.</div>
+            </div>
+            <div class="content-block">
+              <div class="block-title">The Question of Succession</div>
+              <div class="block-body">The Prophet ﷺ left no explicit successor — a divine wisdom: the community must develop its own ijmāʿ (consensus) mechanisms. The selection of Abū Bakr ؓ at Saqīfah Banī Sāʿidah represents the first exercise of Islamic political self-governance. The seeds of both the Caliphate and its later fractures are planted here.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end phase-grid -->
+</section>
+
+<!-- =========== REVELATION ARCHITECTURE PANEL =========== -->
+<section id="panel-revelation" class="panel">
+  <p class="intro-text">Revelation (Waḥy) is not a commentary on the Seerah — it is its engine. Events do not merely accompany revelation; revelation responds to, reframes, and directs the unfolding of history.</p>
+
+  <div class="gold-line"></div>
+
+  <div class="section-label">Meccan vs Medinan Revelation — Structural Contrast</div>
+  <div class="rev-evo">
+    <div class="rev-evo-col">
+      <div class="rev-evo-title">⬡ Meccan Revelation (~610–622 CE)</div>
+      <ul class="rev-evo-body">
+        <li>Short, rhythmic surahs (sajʿ prose)</li>
+        <li>Oath-openings (qasam): by the sun, the pen, the dawn</li>
+        <li>Focus: tawḥīd, ākhirah, moral accountability</li>
+        <li>Address: "O people" / "O humanity" — universal</li>
+        <li>Little legislation — building ʿaqīdah foundation</li>
+        <li>Intense narrative: prophetic stories as templates</li>
+        <li>Addresses the individual soul's transformation</li>
+        <li>~86 surahs</li>
+      </ul>
+    </div>
+    <div class="rev-evo-col">
+      <div class="rev-evo-title">⬡ Medinan Revelation (~622–632 CE)</div>
+      <ul class="rev-evo-body">
+        <li>Longer, prose-dominant surahs</li>
+        <li>Address: "O you who believe" — community-specific</li>
+        <li>Extensive legislation: family, commerce, warfare, governance</li>
+        <li>Political content: munāfiqūn, People of the Book, treaties</li>
+        <li>Community consolidation and state-building</li>
+        <li>Responds to specific events (asbāb al-nuzūl prominent)</li>
+        <li>Addresses the collective and institutional level</li>
+        <li>~28 surahs</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="gold-line"></div>
+  <div class="section-label">Revelation Responding to Crisis — Key Cases</div>
+
+  <div class="content-grid">
+    <div class="rev-block">
+      <div class="rev-surah">Ḥadīth al-Ifk — The Slander of ʿĀʾishah ؓ</div>
+      <div class="rev-body">After the slander spreads for a month and the community fractures, Q 24:11–20 descends with direct divine acquittal. Revelation performs juridical, emotional, and community-healing functions simultaneously. Establishes evidentiary standards (four witnesses) and the prohibition on false accusations (qadhf).</div>
+      <span class="rev-tag tag-crisis">Social Crisis</span>
+      <span class="rev-tag tag-law">Qadhf Law</span>
+      <span class="rev-tag tag-outcome">Community Healed</span>
+    </div>
+    <div class="rev-block">
+      <div class="rev-surah">Abū Lahab's Curse — Sūrat al-Masad (111)</div>
+      <div class="rev-body">The Prophet ﷺ gathers Quraysh and calls them to Islam. Abū Lahab responds with contempt. Revelation descends immediately — naming him (the only Quraysh figure named by real name in the Qurʾān) and his wife. A unique case: revelation as public rebuke, delivered in permanent form.</div>
+      <span class="rev-tag tag-event">Public Declaration</span>
+      <span class="rev-tag tag-theme">Divine Rebuke</span>
+    </div>
+    <div class="rev-block">
+      <div class="rev-surah">Uḥud — The Qurʾānic Post-Mortem</div>
+      <div class="rev-body">Āl ʿImrān 3:121–175 provides a sustained analytical response to the defeat: the archers' disobedience named, the lesson in tawakkul vs material preparation stated, the nature of martyrdom explained, the munāfiqūn who retreated identified. No human chronicle of a military defeat is as honest as this divine one.</div>
+      <span class="rev-tag tag-event">Battle of Uḥud</span>
+      <span class="rev-tag tag-crisis">Military Defeat</span>
+      <span class="rev-tag tag-theme">Accountability</span>
+    </div>
+    <div class="rev-block">
+      <div class="rev-surah">The Adoption Taboo — Q 33:37</div>
+      <div class="rev-body">The Prophet ﷺ hesitated to marry Zaynab bint Jaḥsh after her divorce from Zayd (his adopted son) due to anticipated social criticism. Q 33:37 directly addresses this hesitation: "You were concealing in yourself what Allah would reveal." A moment of extraordinary divine candour — gently correcting the Prophet ﷺ himself.</div>
+      <span class="rev-tag tag-law">Adoption Law</span>
+      <span class="rev-tag tag-theme">Prophethood</span>
+    </div>
+    <div class="rev-block">
+      <div class="rev-surah">The Satanic Verses Incident (if authentic) — Context</div>
+      <div class="rev-body">Q 22:52 is understood as referencing the principle that Shayṭān may cast into a prophet's recitation, but Allah abrogates it and establishes His āyāt. The verse affirms the divine protection of the Qurʾānic text while acknowledging the human experience of prophetic vulnerability. A theologically rich moment.</div>
+      <span class="rev-tag tag-crisis">Theological Crisis</span>
+      <span class="rev-tag tag-theme">Integrity of Revelation</span>
+    </div>
+    <div class="rev-block">
+      <div class="rev-surah">Q 66 — The Prophet's Household</div>
+      <div class="rev-body">Domestic tension in the Prophet's ﷺ household (involving honey and a confidential disclosure). Allah gently addresses the Prophet ﷺ and his wives. Revelation enters the most private domestic space — not to expose, but to correct and dignify. The Qurʾān's address of the Prophet's ﷺ personal life is a sign of intimacy, not indiscretion.</div>
+      <span class="rev-tag tag-crisis">Domestic Tension</span>
+      <span class="rev-tag tag-theme">Household Ethics</span>
+    </div>
+  </div>
+
+  <div class="gold-line"></div>
+  <div class="section-label">The Gradual Legislation Principle (Tadarruj)</div>
+  <div class="content-block" style="margin-bottom:16px">
+    <div class="block-title">The Wisdom of Legal Incrementalism</div>
+    <div class="block-body">One of the most sophisticated features of Qurʾānic revelation is its deliberate gradualism in legislation. The classic example is the prohibition of wine (khamr): Stage 1 (Q 2:219) — it has benefits, but sin outweighs them. Stage 2 (Q 4:43) — do not approach prayer intoxicated. Stage 3 (Q 5:90–91) — total prohibition, "it is an abomination from the work of Shayṭān." When the final verse was revealed, ʿUmar ؓ declared: "We have stopped, O Lord." The community was psychologically and practically ready. This pattern — building moral readiness before imposing legal change — is a masterclass in transformation that modern reformers have rarely replicated.</div>
+  </div>
+</section>
+
+<!-- =========== CHAINS PANEL =========== -->
+<section id="panel-chains" class="panel">
+  <p class="intro-text">These sequences trace the connective tissue of the Seerah: how events triggered revelation, revelation changed behaviour, and behaviour produced outcomes across time.</p>
+
+  <div class="section-label">Core Cause → Revelation → Outcome Sequences</div>
+
+  <div class="chain">
+    <div class="chain-step type-event"><div class="chain-dot">E</div><div class="chain-content"><div class="chain-type">Event</div><div class="chain-text">Abū Lahab publicly rejects and insults the Prophet ﷺ at the Ṣafā announcement (~613 CE)</div></div></div>
+    <div class="chain-step type-rev"><div class="chain-dot">W</div><div class="chain-content"><div class="chain-type">Revelation</div><div class="chain-text">Q 111 (al-Masad) descends immediately — naming Abū Lahab and declaring his doom in permanent divine record</div></div></div>
+    <div class="chain-step type-outcome"><div class="chain-dot">O</div><div class="chain-content"><div class="chain-type">Outcome</div><div class="chain-text">Quraysh see that the revelation is not abstract — it responds to their specific actions. The stakes of opposition become cosmically clear. Abū Lahab never converts. The verse remains the only place a living opponent is named and condemned by name in the Qurʾān.</div></div></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="chain">
+    <div class="chain-step type-event"><div class="chain-dot">E</div><div class="chain-content"><div class="chain-type">Event</div><div class="chain-text">Year of Grief: Khadījah and Abū Ṭālib die within weeks. Ṭāʾif rejection. Prophet ﷺ at lowest point (~619 CE)</div></div></div>
+    <div class="chain-step type-rev"><div class="chain-dot">W</div><div class="chain-content"><div class="chain-type">Revelation</div><div class="chain-text">Q 94 (al-Sharḥ): "Did We not expand your chest?" and Sūrat Yūsuf (12): complete narrative of tribulation → triumph</div></div></div>
+    <div class="chain-step type-rev"><div class="chain-dot">W</div><div class="chain-content"><div class="chain-type">Then: Isrāʾ & Miʿrāj</div><div class="chain-text">The Night Journey granted. The five prayers gifted. "You are not alone — every prophet before you suffered." A divine reset of perspective.</div></div></div>
+    <div class="chain-step type-outcome"><div class="chain-dot">O</div><div class="chain-content"><div class="chain-type">Outcome</div><div class="chain-text">Prophet ﷺ does not despair or compromise. Continues seeking new grounds (Madinah contacts, ʿAqabah pledges). The Isrāʾ also connects Jerusalem — establishing Islam's spatial scope from Makkah to Quds before there is a single Muslim in either.</div></div></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="chain">
+    <div class="chain-step type-event"><div class="chain-dot">E</div><div class="chain-content"><div class="chain-type">Event</div><div class="chain-text">Battle of Uḥud: archers leave their post; Muslims suffer severe losses; Ḥamzah ؓ killed (625 CE)</div></div></div>
+    <div class="chain-step type-rev"><div class="chain-dot">W</div><div class="chain-content"><div class="chain-type">Revelation</div><div class="chain-text">Q 3:121–175: a sustained 55-āyah analysis. Names the disobedience. Explains divine wisdom in defeat. Consoles with the ākhirah. Identifies munāfiqūn who retreated. Questions answered: "Why did this happen to us?"</div></div></div>
+    <div class="chain-step type-outcome"><div class="chain-dot">O</div><div class="chain-content"><div class="chain-type">Outcome</div><div class="chain-text">The community develops a theology of suffering. Defeat is not abandonment. Disobedience has consequences. Military discipline is sacred duty. The Uḥud revelation produces a mature, self-critical community — not a brittle one that breaks at setback.</div></div></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="chain">
+    <div class="chain-step type-event"><div class="chain-dot">E</div><div class="chain-content"><div class="chain-type">Event</div><div class="chain-text">Treaty of Ḥudaybiyyah: companions grieve; Umar ؓ protests; the Prophet ﷺ appears to have accepted humiliating terms (628 CE)</div></div></div>
+    <div class="chain-step type-rev"><div class="chain-dot">W</div><div class="chain-content"><div class="chain-type">Revelation</div><div class="chain-text">Q 48:1: "Innā fataḥnā laka fatḥan mubīnan" — We have given you a clear opening. The treaty is named a fatḥ (opening/victory) by Allah while humans perceive it as defeat.</div></div></div>
+    <div class="chain-step type-outcome"><div class="chain-dot">O</div><div class="chain-content"><div class="chain-type">Outcome (immediate)</div><div class="chain-text">The ten-year truce stops military attrition. Muslims can perform ʿUmrah the following year. Trade and travel contacts explode. Dawah spreads freely.</div></div></div>
+    <div class="chain-step type-outcome"><div class="chain-dot">O</div><div class="chain-content"><div class="chain-type">Outcome (long-term)</div><div class="chain-text">Within two years, tens of thousands enter Islam — including Khālid ibn al-Walīd and ʿAmr ibn al-ʿĀṣ. The Fatḥ Makkah follows. Ḥudaybiyyah is, by any measure, the single most consequential strategic act of the Seerah.</div></div></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="chain">
+    <div class="chain-step type-event"><div class="chain-dot">E</div><div class="chain-content"><div class="chain-type">Seed Event (Pre-Prophethood)</div><div class="chain-text">The Prophet ﷺ participates in Ḥilf al-Fuḍūl — an alliance to protect the oppressed in Makkah (~590 CE, age ~20)</div></div></div>
+    <div class="chain-step type-event"><div class="chain-dot">E</div><div class="chain-content"><div class="chain-type">Later Event</div><div class="chain-text">The Ṣaḥīfat al-Madīnah is drafted (622 CE): multi-tribal, multi-religious constitution with protection of the vulnerable as a core principle</div></div></div>
+    <div class="chain-step type-rev"><div class="chain-dot">W</div><div class="chain-content"><div class="chain-type">Revelation Pattern</div><div class="chain-text">Q 4:135 and Q 5:8: "Stand firmly for justice, even against yourselves, your parents, and your relatives." Divine law elevates what the Prophet ﷺ already lived — justice-consciousness is not new, it is deepened and universalised.</div></div></div>
+    <div class="chain-step type-outcome"><div class="chain-dot">O</div><div class="chain-content"><div class="chain-type">Long-Arc Outcome</div><div class="chain-text">The Islamic civilisation's foundational principle — that sovereignty belongs to Allah's law, not tribal power — is seeded in a pre-prophetic justice alliance and fulfilled in a multi-ethnic state governed by revelation. ʿAṣabiyyah is not destroyed but redirected: from tribe to ummah.</div></div></div>
+  </div>
+
+</section>
+
+<!-- =========== THEMES PANEL =========== -->
+<section id="panel-themes" class="panel">
+  <p class="intro-text">Eight cross-cutting thematic layers span the entire Seerah. Each theme is not contained in one phase — it develops across all seven, with revelation as its backbone.</p>
+
+  <div class="theme-columns">
+
+    <div class="theme-card">
+      <div class="theme-title">Leadership & Strategy</div>
+      <div class="theme-body">The Prophet ﷺ exemplifies a leadership model that combines shūrā (consultation), personal courage (never commanding from the rear), adaptability (trench warfare from a Persian), and strategic patience (Ḥudaybiyyah). His leadership is relational — he knows names, remembers people, visits the sick. The consultations at Badr, Uḥud, and Khandaq are case studies in distributed decision-making within a prophetic framework. Key revelation: Q 3:159 — "consult them in the matter."</div>
+      <div class="theme-phases">
+        <span class="phase-pill">Early Meccan</span><span class="phase-pill">Medinan</span><span class="phase-pill">All phases</span>
+      </div>
+    </div>
+
+    <div class="theme-card">
+      <div class="theme-title">Spiritual Tarbiyah</div>
+      <div class="theme-body">Revelation does not legislate before it transforms hearts. The Meccan period builds ʿaqīdah (creed) and khushūʿ (awe) before the Medinan period introduces sharīʿah (law). This is the prophetic pedagogy: first connect people to Allah through the ākhirah, then give them the law. The five prayers are the structural mechanism of daily tarbiyah. The Qurʾān itself is described as a "healing for what is in the chests" (Q 10:57).</div>
+      <div class="theme-phases">
+        <span class="phase-pill">Meccan (foundation)</span><span class="phase-pill">Medinan (continuation)</span>
+      </div>
+    </div>
+
+    <div class="theme-card">
+      <div class="theme-title">Military Strategy & Conflict</div>
+      <div class="theme-body">The military Seerah evolves: from zero capacity (Makkah) → defensive skirmishes → Badr (surprise victory) → Uḥud (painful lesson) → Khandaq (defensive mastery) → Ḥudaybiyyah (diplomatic triumph over military path) → Fatḥ Makkah (conquest without bloodshed). The pattern is one of escalating sophistication. Notably, the greatest strategic achievement — Ḥudaybiyyah — involves no fighting at all. Khālid ibn al-Walīd, the undefeated general of the age, converts and immediately becomes the Prophet's ﷺ instrument.</div>
+      <div class="theme-phases">
+        <span class="phase-pill">1 AH–8 AH</span>
+      </div>
+    </div>
+
+    <div class="theme-card">
+      <div class="theme-title">State Formation</div>
+      <div class="theme-body">The Medinan state emerges in months, not years: mosque (centre), brotherhood (social fabric), constitution (legal framework), adhān (identity marker). The state is theocratic in foundation but pluralistic in constitution — non-Muslims have defined rights and obligations. Zakāh creates a redistributive economic mechanism. The qāḍī (judge) emerges. By the end of the Seerah, Arabia is a unified political entity under a single legal system — unprecedented in the region's history.</div>
+      <div class="theme-phases">
+        <span class="phase-pill">Hijrah +</span><span class="phase-pill">All Medinan phases</span>
+      </div>
+    </div>
+
+    <div class="theme-card">
+      <div class="theme-title">Women in the Seerah</div>
+      <div class="theme-body">Khadījah ؓ is the first believer and the economic foundation of the early mission. ʿĀʾishah ؓ becomes the primary transmitter of the Prophet's ﷺ private life and the source of thousands of ḥadīths. Fāṭimah ؓ embodies spiritual nobility. Sumayyah ؓ is the first martyr. Asmāʾ ؓ acts as courier during the Hijrah. Women participated in bayʿah, emigration, nursing in battle, and transmission of knowledge. Q 33:35 explicitly lists believing men and believing women equally across ten virtues — a declaration of spiritual symmetry.</div>
+      <div class="theme-phases">
+        <span class="phase-pill">All phases</span>
+      </div>
+    </div>
+
+    <div class="theme-card">
+      <div class="theme-title">Diplomacy & Treaties</div>
+      <div class="theme-body">The Seerah contains a complete diplomatic system: the Ṣaḥīfah al-Madīnah (multilateral constitution), bilateral pacts with tribes, the Treaty of Ḥudaybiyyah (strategic ceasefire), and the letters to rulers (universal dawah). The Prophet ﷺ honours all treaties unless the other party violates them first. Q 9:4 — "As long as they remain upright toward you, remain upright toward them." Treaty violation (Banū Qurayẓah) receives the harshest response; treaty observance (Ḥudaybiyyah) receives divine endorsement.</div>
+      <div class="theme-phases">
+        <span class="phase-pill">Medinan</span><span class="phase-pill">Late Medinan</span>
+      </div>
+    </div>
+
+    <div class="theme-card">
+      <div class="theme-title">Economic System</div>
+      <div class="theme-body">The Islamic economic system emerges across the Seerah: prohibition of ribā (Q 2:275–279, a complete prohibition), zakāh as state-collected redistribution, ghanīmah (war spoils) with divine allocation formula (Q 8:41), market regulation in Madinah (Prophet ﷺ establishes a free market countering the monopoly of Jewish market), and the prohibition of hoarding (Q 9:34–35). The Seerah's economic teaching moves from moral exhortation (Meccan) to legal architecture (Medinan).</div>
+      <div class="theme-phases">
+        <span class="phase-pill">Meccan (ribā critique)</span><span class="phase-pill">Medinan (legislation)</span>
+      </div>
+    </div>
+
+    <div class="theme-card">
+      <div class="theme-title">Akhlāq — Character</div>
+      <div class="theme-body">"I was sent to complete noble character" (ḥadīth). The Prophet ﷺ is described in the Qurʾān: "And indeed you are upon a great character" (Q 68:4). His akhlāq is not separate from his mission — it is the mission's primary evidence. Gentleness with opponents (Abu Sufyān's amnesty), forgiveness (Makkah conquest), patience with hypocrisy (ʿAbdullāh ibn Ubayy's funeral prayer), humour, tenderness with children, dignity with the elderly. The Seerah is an embodied ethics curriculum.</div>
+      <div class="theme-phases">
+        <span class="phase-pill">All phases</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- =========== GEOGRAPHY PANEL =========== -->
+<section id="panel-geography" class="panel">
+  <p class="intro-text">Geography in the Seerah is not backdrop — it is theology made spatial. Makkah, Madinah, Jerusalem: three cities forming the axis of prophetic geography and civilisational ambition.</p>
+
+  <div class="geo-grid">
+    <div class="geo-card">
+      <div class="geo-name">Makkah</div>
+      <div class="geo-type">Origin · Opposition · Culmination</div>
+      <div class="geo-body">The Ḥaram — sacred enclosure. Home of the Kaʿbah (Baytullāh), first house of worship built by Ibrāhīm and Ismāʿīl ﻉ. Trade hub of the Quraysh. Site of the first revelation (Cave of Ḥirāʾ). Site of the greatest opposition. Site of the conquest and cleansing (8 AH). Makkah is simultaneously the origin, the enemy's citadel, and the triumphant conclusion of the Seerah.</div>
+    </div>
+    <div class="geo-card">
+      <div class="geo-name">Madinah (Yathrib)</div>
+      <div class="geo-type">Refuge · Capital · Laboratory</div>
+      <div class="geo-body">Home of the Aws and Khazraj (perpetually warring tribes before Islam unites them). Jewish tribes present. The Prophet ﷺ arrives to a city at civil war and leaves it as a unified, prosperous state. Al-Masjid al-Nabawī: spiritual, judicial, and political centre simultaneously. The Medinan period is where Islam becomes a complete civilisation — not just a faith.</div>
+    </div>
+    <div class="geo-card">
+      <div class="geo-name">Jerusalem (al-Quds)</div>
+      <div class="geo-type">First Qiblah · Prophetic Nexus</div>
+      <div class="geo-body">The first qiblah. The destination of the Isrāʾ. The Prophet ﷺ leads all previous prophets in prayer here. Islam's connection to the Abrahamic prophetic chain is spatially expressed through Jerusalem. The shift of qiblah to Makkah (Q 2:142) declares Islam's independence while retaining the prophetic inheritance. Jerusalem remains forever in the Islamic consciousness as the third sanctuary.</div>
+    </div>
+    <div class="geo-card">
+      <div class="geo-name">Cave of Ḥirāʾ</div>
+      <div class="geo-type">Site of First Revelation</div>
+      <div class="geo-body">Above Makkah. The Prophet ﷺ retreated here for months before prophethood in a practice called taḥannuth (spiritual seclusion). The first revelation descends here. The cave is the physical site of Islam's beginning — a solitary, elevated, private space that frames how revelation begins: in retreat, not in public.</div>
+    </div>
+    <div class="geo-card">
+      <div class="geo-name">Badr</div>
+      <div class="geo-type">Battle Site — 2 AH</div>
+      <div class="geo-body">A water well on the trade route between Makkah and Madinah. The first major military confrontation. 313 vs ~1000. Allah sends angels (Q 8:9). The site where the Muslim ummah proved militarily viable. "A day of criterion" — Q 8:41. The battle permanently altered the balance of power in Arabia.</div>
+    </div>
+    <div class="geo-card">
+      <div class="geo-name">Uḥud</div>
+      <div class="geo-type">Battle Site — 3 AH</div>
+      <div class="geo-body">A mountain north of Madinah. The archers' station at the pass. The Muslim left flank's collapse when archers descended for spoils. Ḥamzah ؓ martyred. The Prophet ﷺ wounded. Uḥud teaches that tawakkul does not replace adherence to strategy; divine support does not compensate for disobedience.</div>
+    </div>
+    <div class="geo-card">
+      <div class="geo-name">The Trench (Khandaq)</div>
+      <div class="geo-type">Defensive Site — 5 AH</div>
+      <div class="geo-body">North side of Madinah — the only vulnerable side. Salmān's trench concept: Persian warfare introduced to Arabia. The trench that a coalition of 10,000 could not cross. Geography weaponised by intelligence. The Khandaq demonstrates that innovation in strategy is a Sunnah.</div>
+    </div>
+    <div class="geo-card">
+      <div class="geo-name">Ḥudaybiyyah</div>
+      <div class="geo-type">Treaty Site — 6 AH</div>
+      <div class="geo-body">On the boundary of the Ḥaram, south of Makkah. The Prophet ﷺ declares he will accept any condition Quraysh set, short of compromise of religion. The well dries up; the Prophet ﷺ puts his saliva in it and it flows again. Shajarat al-Riḍwān — the tree under which the Bayʿah of Riḍwān was taken: ~1400 companions pledge to fight to the death.</div>
+    </div>
+    <div class="geo-card">
+      <div class="geo-name">ʿArafāt</div>
+      <div class="geo-type">Sacred Site · Completion of Religion</div>
+      <div class="geo-body">The plain where the Hajj culminates. The Prophet ﷺ delivers the Farewell Sermon here to ~100,000 companions. Q 5:3 descends here. The spiritual and geographical apex of the Seerah — the entire Ummah assembled, the message declared complete, the Messenger still living. An unrepeatable moment.</div>
+    </div>
+  </div>
+</section>
+
+<!-- =========== META-STRUCTURE PANEL =========== -->
+<section id="panel-meta" class="panel">
+  <p class="intro-text">The Seerah has an internal logic that transcends chronology. Revelation does not accompany history — it architects it. Understanding this meta-structure is understanding Islam's theory of change.</p>
+
+  <div class="meta-section">
+    <div class="meta-heading">How Revelation Drives the Seerah</div>
+    <p class="meta-body">In conventional history, events produce ideas. In the Seerah, <strong>revelation produces events</strong>. The permission to migrate came before the migration. The prohibition of fighting came before the battles. The social legislation came before the social crises that would have otherwise shattered the community. Revelation functions as divine pre-emption — anticipating the community's needs and supplying guidance before catastrophe rather than merely responding after it. The moments where revelation <em>responds</em> to events (Uḥud, Ḥudaybiyyah, the Ifk slander) are exceptions that highlight the rule: Allah is the architect of this story, not its commentator.</p>
+  </div>
+
+  <div class="meta-section">
+    <div class="meta-heading">The Four-Stage Transformation</div>
+    <p class="meta-body">The Seerah traces a precise developmental arc from the individual to the civilisational:</p>
+    <div class="progression-track">
+      <div class="prog-step">
+        <span class="prog-num">Stage 01</span>
+        <div class="prog-label">Individual</div>
+        <div class="prog-sub">610–613 CE</div>
+      </div>
+      <div class="prog-step">
+        <span class="prog-num">Stage 02</span>
+        <div class="prog-label">Community</div>
+        <div class="prog-sub">613–622 CE</div>
+      </div>
+      <div class="prog-step">
+        <span class="prog-num">Stage 03</span>
+        <div class="prog-label">Society</div>
+        <div class="prog-sub">622–628 CE</div>
+      </div>
+      <div class="prog-step">
+        <span class="prog-num">Stage 04</span>
+        <div class="prog-label">State</div>
+        <div class="prog-sub">628–632 CE</div>
+      </div>
+      <div class="prog-step">
+        <span class="prog-num">Stage 05</span>
+        <div class="prog-label">Civilisation</div>
+        <div class="prog-sub">Post-Wafāh</div>
+      </div>
+    </div>
+    <p class="meta-body" style="margin-top:16px;">At each stage, revelation calibrates to that level. Meccan revelation addresses the <strong>nafs</strong> (individual soul). Early Medinan revelation builds <strong>community institutions</strong>. Mid-Medinan revelation handles <strong>intra-societal conflict</strong> (munāfiqūn, tribal tensions). Late Medinan revelation establishes <strong>international relations</strong> (letters to rulers, treaties, war law). The final revelations (Farewell Sermon period) address <strong>civilisational legacy</strong>: what you pass on, what you hold to, what cannot be taken from you.</p>
+  </div>
+
+  <div class="gold-line"></div>
+
+  <div class="meta-section">
+    <div class="meta-heading">Patterns in Divine Guidance</div>
+    <div class="core-nodes">
+      <div class="core-node">
+        <div class="core-node-title">The Ṣabr–Naṣr Pattern</div>
+        <div class="core-node-body">Every period of severe tribulation is followed by breakthrough. Persecution → Hijrah. Uḥud → Khandaq mastery → Ḥudaybiyyah. Year of Grief → Isrāʾ & Miʿrāj. The pattern is not coincidence — Q 94:5–6 declares it as a law: "With hardship comes ease — indeed with hardship comes ease." The repetition of the āyah signals a metaphysical principle.</div>
+      </div>
+      <div class="core-node">
+        <div class="core-node-title">The Mushāwarah Principle</div>
+        <div class="core-node-body">Major decisions involve consultation, even when the Prophet's ﷺ own view differs (Badr: prisoner policy; Uḥud: fight outside or defend). The community is not merely governed — it is developed. The consultation process is part of the tarbiyah: companions learn to bear responsibility, and that sometimes they were right.</div>
+      </div>
+      <div class="core-node">
+        <div class="core-node-title">The Gradual Revelation Principle</div>
+        <div class="core-node-body">Nothing is imposed before the community is ready. Tawḥīd precedes prayer; prayer precedes fasting; fasting precedes pilgrimage; moral character precedes legal obligation. The 13 Meccan years are not "preparation" — they are the essential foundation without which the Medinan legislation cannot hold.</div>
+      </div>
+      <div class="core-node">
+        <div class="core-node-title">The Adversity as Clarifier Pattern</div>
+        <div class="core-node-body">Every crisis reveals the community's inner structure. Uḥud separates the obedient from the arrogant. Khandaq exposes the munāfiqūn. Tabūk tests material sacrifice. Each trial is a divine diagnostic. The Qurʾān is not abstract moral philosophy — it is responsive, dynamic, and historically embedded.</div>
+      </div>
+      <div class="core-node">
+        <div class="core-node-title">The Reframing Pattern</div>
+        <div class="core-node-body">Human perception and divine perspective repeatedly diverge. The Ḥudaybiyyah "defeat" is called fatḥ. The Uḥud loss produces the community's deepest self-understanding. The Prophet's ﷺ weakness in Ṭāʾif precedes the Isrāʾ's cosmic elevation. Revelation persistently reframes human loss within divine wisdom.</div>
+      </div>
+      <div class="core-node">
+        <div class="core-node-title">The Dual Responsibility Pattern</div>
+        <div class="core-node-body">Revelation consistently holds both poles in tension: tawakkul (trust in Allah) AND asbāb (taking means). The trench was dug AND Allah sent the wind. The Prophet ﷺ hid in the cave AND Allah spread the spider's web. Neither pure fatalism nor pure rationalism — a theologically coherent activism.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gold-line"></div>
+
+  <div class="meta-section">
+    <div class="meta-heading">Core Nodes — The Most Critical Junctures</div>
+    <p class="meta-body">If this knowledge map were a graph, these would be the nodes with the highest connectivity — events and revelations whose removal would alter every downstream outcome:</p>
+    <div class="content-grid">
+      <div class="content-block">
+        <div class="block-title">1. First Revelation (610 CE)</div>
+        <div class="block-body">The origin point. Everything downstream depends on this moment being received, preserved, and transmitted correctly. Khadījah's response, Waraqa's confirmation, and the Prophet's ﷺ own steadfastness are each indispensable.</div>
+      </div>
+      <div class="content-block">
+        <div class="block-title">2. The Hijrah (622 CE)</div>
+        <div class="block-body">Without this, Islam remains a Meccan persecuted minority. The Hijrah creates the conditions for every subsequent development: state, law, military capacity, and civilisational expansion.</div>
+      </div>
+      <div class="content-block">
+        <div class="block-title">3. Battle of Badr (624 CE)</div>
+        <div class="block-body">The first military proof of concept. Had the Muslims lost, the nascent state would likely not have survived. Badr establishes the ummah as a viable political actor in Arabia.</div>
+      </div>
+      <div class="content-block">
+        <div class="block-title">4. Treaty of Ḥudaybiyyah (628 CE)</div>
+        <div class="block-body">The strategic genius of Islam's diplomacy. Creates the conditions for mass conversion. Without it, the Fatḥ Makkah either does not happen or happens at enormous cost.</div>
+      </div>
+      <div class="content-block">
+        <div class="block-title">5. Fatḥ Makkah (630 CE)</div>
+        <div class="block-body">The symbolic and political completion: Islam returns to its origin and transforms it. The general amnesty establishes a mercy-based conquest model. The cleansing of the Kaʿbah restores the Abrahamic centre.</div>
+      </div>
+      <div class="content-block">
+        <div class="block-title">6. Ḥajjat al-Wadāʿ & Q 5:3 (632 CE)</div>
+        <div class="block-body">The declaration of completion. The Seerah's own statement that it is finished and sufficient. The last great assembly of the ummah under the Prophet's ﷺ guidance.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gold-line"></div>
+
+  <div class="meta-section">
+    <div class="meta-heading">How to Use This Knowledge System</div>
+    <div class="content-grid">
+      <div class="content-block">
+        <div class="block-title">As a Visual Graph</div>
+        <div class="block-body">Map nodes as events and revelations. Edges as: caused-by, responded-to, produced. Weight edges by consequence (Ḥudaybiyyah has the most downstream edges). Colour-code: gold = revelation, blue = events, teal = people, coral = crises. Use force-directed layout to reveal clusters around the major phases.</div>
+      </div>
+      <div class="content-block">
+        <div class="block-title">As a Course Curriculum</div>
+        <div class="block-body">Module 1: Jāhiliyyah context (civilisational baseline). Module 2: Phases 1–3 (formation). Module 3: Phases 4–5 (state-building). Module 4: Phase 6 (completion). Parallel track: Revelation Architecture throughout. Assessment: trace one event→revelation→outcome chain and analyse its long-term consequences.</div>
+      </div>
+      <div class="content-block">
+        <div class="block-title">As a Knowledge Database</div>
+        <div class="block-body">Tables: Events, Revelations, People, Locations, Themes. Relations: Event–Revelation (asbāb al-nuzūl), Revelation–Law, Person–Phase, Event–Outcome. Query: "Show all revelations responding to military events." "Show all Companions who appear in both Meccan and Medinan phases." "Trace the munāfiqūn thread from Uḥud to Tabūk."</div>
+      </div>
+      <div class="content-block">
+        <div class="block-title">As a Youth Programme Framework</div>
+        <div class="block-body">Ages 16–25: Focus on the developmental arc — the Prophet ﷺ was ~40 at first revelation, but the companions were young. Bilāl (early 20s), ʿAlī (early teens), Musʿab (youth). Theme: "What does a young person do when the world rejects their values?" Map each companion's story to a contemporary challenge the youth face.</div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+</main>
+
+<div class="scroll-hint">Scroll within each expanded phase · Click panels in the navigation to switch views</div>
+
+<script>
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.target.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function togglePhase(card, idx) {
+  const wasExpanded = card.classList.contains('expanded');
+  document.querySelectorAll('.phase-card.expanded').forEach(c => {
+    c.classList.remove('expanded');
+  });
+  if (!wasExpanded) {
+    card.classList.add('expanded');
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function showLayer(e, btn, layerId) {
+  e.stopPropagation();
+  const phaseBody = btn.closest('.phase-body');
+  phaseBody.querySelectorAll('.layer-tab').forEach(t => t.classList.remove('active'));
+  phaseBody.querySelectorAll('.layer-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(layerId).classList.add('active');
+}
+</script>
+
+</body>
+</html>
